@@ -1,4 +1,6 @@
 # MEDIQA-MULTIREFEVAL 2027 · bilingual judge
+[Clinical GraphRAG · Mac instructions and development scores](CLINICAL.md)
+
 [Graph v2 results and instructions](SIGNED.md) · [Offline evidence viewer](docs/Evidence-review.html)
 
 [Apple Silicon pilot](START-HERE.txt) · [Source-balanced alignment results](ALIGNMENT.md)

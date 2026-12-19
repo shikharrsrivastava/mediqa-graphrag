@@ -1,3 +1,9 @@
+Clinical-v3 · For the new experiment read CLINICAL.md.
+cd ~/Downloads/mediqa-graphrag-clinical-v3
+bash mac-clinical.sh
+
+The instructions below refer to earlier branches.
+
 Graph v2 · Keep your older pilot folder. In Terminal run
 cd ~/Downloads/mediqa-graphrag-graph-v2
 bash mac-graph.sh
