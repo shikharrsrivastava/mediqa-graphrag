@@ -12,7 +12,7 @@ from features import segments, vectors
 from focused import plan, summarize
 from grader import norm, read, write
 from graph_retrieval import EvidenceGraph, sources
-from mac_guard import Guard
+from mac_guard import Guard, batches
 
 
 def cached(pairs, db, run, guard):
@@ -27,9 +27,7 @@ def cached(pairs, db, run, guard):
             todo.append(pair)
         else:
             pred[pair] = row
-    for i in range(0, len(todo), 4):
-        guard()
-        batch = todo[i : i + 4]
+    for batch in batches(todo, guard):
         with db:
             for pair, (e, b) in zip(batch, run(batch), strict=True):
                 pred[pair] = (float(e), float(b))
@@ -40,7 +38,6 @@ def cached(pairs, db, run, guard):
 
 def main():
     guard = Guard()
-    torch.set_num_threads(2)
     folder = Path("private/metal")
     folder.mkdir(mode=0o700, exist_ok=True)
     dest = folder / "focus.jsonl"
@@ -61,7 +58,7 @@ def main():
         folder / "vectors.sqlite",
         device="mps",
         guard=guard,
-        batch_size=4,
+        batch_size=24,
     )
     gc.collect()
     torch.mps.empty_cache()

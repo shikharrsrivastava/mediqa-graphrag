@@ -1,4 +1,4 @@
-"""Bounded CPU/MPS comparison using only synthetic prompts, never patient records."""
+"""Adaptive CPU/MPS comparison using only synthetic prompts, never patient records."""
 
 import argparse
 import gc
@@ -15,7 +15,7 @@ from features import vectors
 from focused import choose, plan
 from grader import norm
 from graph_retrieval import EvidenceGraph
-from mac_guard import Guard
+from mac_guard import Guard, batches
 from retrieval_probes import CASES
 
 
@@ -27,7 +27,7 @@ def trial(rows, device, root, guard):
         root / "e5",
         ":memory:",
         device=device,
-        batch_size=4,
+        batch_size=24,
         guard=guard,
     )
     gc.collect()
@@ -41,18 +41,21 @@ def trial(rows, device, root, guard):
     found = []
     probs = []
     hits = 0
+    plans = []
+    pairs = []
     for i, (q, *docs) in enumerate(rows):
         guard()
         order = np.random.default_rng(2027 + (i // 2) % 12).permutation(len(docs))
         g = EvidenceGraph([[docs[j]] for j in order], vec)
         ids, l, _ = plan(g, [q])
-        pairs = [(g.text[j], q) for j in ids[0]]
-        parts = []
-        for k in range(0, len(pairs), 4):
-            guard()
-            parts.append(run(pairs[k : k + 4]))
-            guard()
-        p = np.vstack(parts)
+        pairs.extend((g.text[j], q) for j in ids[0])
+        plans.append((order, ids, l))
+    parts = [run(chunk) for chunk in batches(pairs, guard)]
+    full = np.vstack(parts)
+    offset = 0
+    for order, ids, l in plans:
+        p = full[offset : offset + len(ids[0])]
+        offset += len(ids[0])
         sel, _ = choose(ids[0], l[0], p)
         selected = order[ids[0, sel]]
         hits += int((selected < 2).sum())
@@ -73,7 +76,6 @@ def trial(rows, device, root, guard):
 
 
 def main(a):
-    torch.set_num_threads(2)
     rows = [[norm(s) for s in t.split("|")] for t in (CASES + EXTRA)[: a.count]]
     guard = (lambda: None) if a.cpu_only else Guard()
     cpu, c, p = trial(rows, "cpu", a.models, guard)
@@ -98,6 +100,6 @@ def main(a):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--cpu-only", action="store_true")
-    parser.add_argument("--count", type=int, choices=(4, 48), default=4)
+    parser.add_argument("--count", type=int, choices=(4, 48), default=48)
     parser.add_argument("--models", type=Path, default=Path("models"))
     main(parser.parse_args())

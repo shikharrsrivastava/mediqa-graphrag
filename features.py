@@ -10,6 +10,7 @@ import torch
 
 from conflicts import cues
 from grader import build, norm, references
+from mac_guard import batches
 
 REVISION = "614241f622f53c4eeff9890bdc4f31cfecc418b3"
 FILES = {
@@ -76,10 +77,7 @@ def vectors(texts, root, cache, *, device="cpu", batch_size=12, guard=None):
             .to(device)
             .eval()
         )
-        for start in range(0, len(pending), batch_size):
-            if guard:
-                guard()
-            batch = pending[start : start + batch_size]
+        for batch in batches(pending, guard, batch_size):
             tokens = tok(
                 ["query: " + x for x in batch],
                 padding=True,

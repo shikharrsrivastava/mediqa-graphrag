@@ -5,21 +5,25 @@ import numpy as np
 from alignment import align, opposite
 from features import vectors
 from graph_retrieval import EvidenceGraph
-from mac_guard import GIB, check
+from mac_guard import GIB, batches, check
 
 
 class Limits(unittest.TestCase):
     def test_stops(self):
-        check(0, 6 * GIB, 1, 0)
-        for state in [
-            (1, 6 * GIB, 1, 0),
-            (2, 6 * GIB, 1, 0),
-            (0, 3 * GIB, 1, 0),
-            (0, 6 * GIB, 180, 0),
-            (0, 6 * GIB, 1, 3 * GIB),
-        ]:
+        for thermal, mem in [(2, 6 * GIB), (3, 6 * GIB), (0, GIB - 1)]:
             with self.assertRaises(RuntimeError):
-                check(*state)
+                check(thermal, mem)
+
+    def test_fair_continues(self):
+        self.assertEqual(check(1, 6 * GIB), 4)
+        self.assertEqual(check(0, 3 * GIB), 12)
+        self.assertEqual(check(0, 6 * GIB), 24)
+
+    def test_resizing_preserves_work(self):
+        sizes = iter([24, 4, 4, 12, 12, 12])
+        parts = list(batches(list(range(40)), lambda: next(sizes)))
+        self.assertEqual(list(map(len, parts)), [24, 4, 12])
+        self.assertEqual(sum(parts, []), list(range(40)))
 
     def test_unguarded(self):
         with self.assertRaises(ValueError):

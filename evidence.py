@@ -47,7 +47,8 @@ def nli(root,device="cpu"):
         != "91b323ccf247ec1e3b5925d566230bae7c52de8147e6062b42e250089a3fc80b"
     ):
         raise ValueError("Wrong NLI weights")
-    torch.set_num_threads(2)
+    if device=="cpu" and not torch.backends.mps.is_available():
+        torch.set_num_threads(2)
     tok = PreTrainedTokenizerFast(
         tokenizer_file=str(root / "tokenizer.json"), pad_token="<pad>"
     )
