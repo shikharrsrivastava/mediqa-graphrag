@@ -1,3 +1,11 @@
+Graph v2 · Keep your older pilot folder. In Terminal run
+cd ~/Downloads/mediqa-graphrag-graph-v2
+bash mac-graph.sh
+
+See SIGNED.md for the optional larger model. Open docs/Evidence-review.html to explore the results offline.
+
+Earlier instructions for the original mac-m2 branch follow.
+
 MEDIQA 2027 | Apple Silicon pilot
 
 Unzip into Downloads. Use a hard, flat surface with airflow. Close heavy apps.

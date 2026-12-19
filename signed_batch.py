@@ -14,6 +14,8 @@ from signed_graph import SignedGraph, clauses, summarize
 
 
 def main(a):
+    Path("private").mkdir(exist_ok=True)
+    a.out.mkdir(parents=True, exist_ok=True)
     guard = Guard() if a.device == "mps" else lambda: None
     groups = defaultdict(list)
     for k, rs in sources(read(a.template)).items():

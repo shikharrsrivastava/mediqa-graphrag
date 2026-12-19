@@ -1,0 +1,115 @@
+{
+  "device": "cpu",
+  "original": {
+    "focused": {
+      "en": 31,
+      "zh": 31,
+      "total": 62,
+      "both": 18
+    },
+    "flat": {
+      "en": 37,
+      "zh": 37,
+      "total": 74,
+      "both": 29
+    },
+    "signed": {
+      "en": 38,
+      "zh": 38,
+      "total": 76,
+      "both": 30
+    }
+  },
+  "new": {
+    "focused": {
+      "en": 12,
+      "zh": 13,
+      "total": 25,
+      "both": 9
+    },
+    "flat": {
+      "en": 13,
+      "zh": 13,
+      "total": 26,
+      "both": 10
+    },
+    "signed": {
+      "en": 12,
+      "zh": 13,
+      "total": 25,
+      "both": 9
+    }
+  },
+  "minilm": {
+    "raw": {
+      "support_over_denial": 14,
+      "support": 11,
+      "denial": 11,
+      "neutral": 6,
+      "correct": 28
+    },
+    "scoped": {
+      "support_over_denial": 14,
+      "support": 11,
+      "denial": 13,
+      "neutral": 32,
+      "correct": 56
+    },
+    "retrieval": {
+      "focused": {
+        "en": 12,
+        "zh": 13,
+        "total": 25,
+        "both": 9
+      },
+      "flat": {
+        "en": 13,
+        "zh": 13,
+        "total": 26,
+        "both": 10
+      },
+      "signed": {
+        "en": 12,
+        "zh": 13,
+        "total": 25,
+        "both": 9
+      }
+    }
+  },
+  "optional_judge": {
+    "raw": {
+      "support_over_denial": 16,
+      "support": 12,
+      "denial": 16,
+      "neutral": 1,
+      "correct": 29
+    },
+    "scoped": {
+      "support_over_denial": 16,
+      "support": 12,
+      "denial": 16,
+      "neutral": 29,
+      "correct": 57
+    },
+    "retrieval": {
+      "focused": {
+        "en": 13,
+        "zh": 13,
+        "total": 26,
+        "both": 10
+      },
+      "flat": {
+        "en": 12,
+        "zh": 13,
+        "total": 25,
+        "both": 9
+      },
+      "signed": {
+        "en": 12,
+        "zh": 13,
+        "total": 25,
+        "both": 9
+      }
+    }
+  }
+}

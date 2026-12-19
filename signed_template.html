@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MEDIQA · Evidence review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui;background:#f5f6f3;color:#132f43}header{background:#132f43;color:white}main,header div{max-width:1000px;padding:24px;margin:auto}small{font-weight:700;font-size:12px;letter-spacing:1px;color:#78dfc5}h1{margin:6px 0 0;font-size:clamp(23px,4vw,36px)}h2{margin:22px 0 10px;font-size:23px}p{margin:9px 0}nav{display:flex;gap:8px;flex-wrap:wrap}select,button{background:white;border:1px solid #aac2c6;border-radius:5px;padding:9px;color:inherit;font:inherit;max-width:100%}button{cursor:pointer}button[aria-pressed=true]{background:#006c64;color:white}article{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;border-bottom:1px solid #c6d6d6;padding:13px 8px}article.chosen{background:#dbf3ea}em{display:block;font:13px/1.45 system-ui;color:#49616b}b{color:#02645b}.wrong{color:#9e3e24}footer{font-size:14px;color:#4c6372;padding:16px 0}#summary{font-weight:650;margin:15px 0} @media(max-width:660px){article{grid-template-columns:1fr 1fr}article div:first-child{grid-column:1/3}main,header div{padding:16px}}
+</style>
+<header><div><small>MEDIQA 2027 &nbsp; / &nbsp; SHIKHAR SRIVASTAVA</small><h1>Can the grader recognize a denial?</h1><p>16 fabricated claims • 80 passages • Offline model outputs</p></div></header>
+<main><nav><select id="scenario" aria-label="Case"></select><select id="language" aria-label="Language"><option>English</option><option>Chinese</option></select><select id="model" aria-label="Judge"></select></nav>
+<h2 id="claim"></h2><p>Green rows are the two passages selected by the new graph. Compare the model’s first judgment with the result after checking subject, location, timing and negation.</p>
+<div id="summary"></div><div id="list"></div><p id="links"></p>
+<footer>Each claim has one supporting passage, one denial and three distractors. The tags are handwritten. Numbers show the largest of the three scores, rounded to a percentage. Adjusted scores are heuristic and uncalibrated. Qwen scores use three constrained answer tokens. Results measure a small diagnostic and cannot establish clinical accuracy. No patient data or external calls.</footer></main>
+<script>
+const rows=__ROWS__,el=x=>document.getElementById(x),sel=el('scenario'),lang=el('language'),model=el('model');
+['Elbow','Numbness','Knee','Drainage','Fever','Biopsy','Timing','Ulcers'].forEach((s,i)=>sel.add(new Option((i+1)+' / '+s)));
+Object.keys(rows[0].models).forEach(s=>model.add(new Option(s)));
+function verdict([a,b]){const p=[a,1-a-b,b],m=Math.max(...p);return [p.indexOf(m),Math.round(100*m)]}
+function draw(){const r=rows[2*sel.selectedIndex+lang.selectedIndex],m=r.models[model.value],names=['Supports','Neutral','Contradicts'],hit=a=>a.filter(i=>r.label[i]<2).length;
+el('claim').textContent=r.q;el('summary').textContent='Relevant passages found out of 2  ·  Previous MiniLM pipeline '+hit(r.old)+'  /  New without traversal '+hit(m.flat)+'  /  New graph '+hit(m.signed);
+el('list').replaceChildren();
+for(const i of [...m.signed,...r.docs.map((s,i)=>i).filter(i=>!m.signed.includes(i))]){
+ const a=document.createElement('article'),gold=[0,2,1,1,1][r.label[i]];
+ if(m.signed.includes(i))a.className='chosen';
+ const d=document.createElement('div');d.textContent='R'+(i+1)+'  '+r.docs[i];
+ const e=document.createElement('em');e.textContent='Label · '+names[gold]+'   /   Rule · '+({scope:'context mismatch',matches:'same symptom state',opposes:'opposing state',unknown:'no decision'})[r.relation[i]];d.append(e);a.append(d);
+ for(const [title,v] of [['Model',m.raw[i]],['After rules',m.adjusted[i]]]){
+ const [c,n]=verdict(v),x=document.createElement('div');x.innerHTML='<em>'+title+'</em><b class="'+(c===gold?'':'wrong')+'">'+names[c]+' '+n+'%</b>';a.append(x)}
+ el('list').append(a)}
+ el('links').textContent='Cross-source edges · '+(r.edges.map(([i,t,j])=>'R'+(i+1)+' ↔ R'+(j+1)+' ('+t+')').join(', ')||'none')}
+sel.onchange=lang.onchange=model.onchange=draw;draw()
+</script></html>

@@ -133,7 +133,7 @@ def summarize(g, qs, data, lookup, graph):
     ids, l, sim, rel = data
     vals = []
     for q, row, z, r in zip(qs, ids, l, rel):
-        idx, w, p = select(row, z, r, [lookup[g.text[i], q] for i in row])
+        _idx, w, p = select(row, z, r, [lookup[g.text[i], q] for i in row])
         vals.append(w @ p)
     a, b = np.array(vals).T
     cov = (
