@@ -1,0 +1,5 @@
+# Frozen claim experiment
+
+Compare one candidate against the existing bilingual whole-answer run. Use the same 105 encounter groups, seeds 2027 and 73, five outer folds with three inner folds for the stack. Use the previous English fixed-order and Chinese half-correction recipes. Replace only the six evidence inputs. Use mean support, minimum support, mean conflict, maximum conflict, mean reverse coverage and minimum reverse coverage. Use the single nearest E5 sentence in the supplied references for each candidate sentence and vice versa. A sentence is a proxy for a claim. No grid search, axis swaps or retuning after scoring.
+
+Primary decision per language requires a gain of at least .005 in the primary composite, a positive paired 95% case bootstrap lower bound (500 draws) and positive change on the second split. A language failing any condition stays on the previous recipe. This is a development screen. The bootstrap is conditional on fitted predictions. The same data has informed earlier model choices. The second partition cannot remove that bias. A truly independent evaluation requires new cases. No test tuning.

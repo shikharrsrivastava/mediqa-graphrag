@@ -1,0 +1,9 @@
+# Data use and verification
+
+The development evaluation data are from MEDIQA-MULTIREFEVAL 2027, organized by Wen-wai Yim and Asma Ben Abacha. See the [organizer repository](https://github.com/wyim/MEDIQA-MULTIREFEVAL-2027) and [official task](https://sites.google.com/view/mediqa2027/mediqa-eval). Follow the working notes citation instructions when publishing. Related sources include [Yim et al., MORQA](https://aclanthology.org/2026.lrec-1.396/) and [Ben Abacha et al., MEDIQA-EVAL 2026](https://aclanthology.org/2026.clinicalnlp-1.1/).
+
+The competition specifies [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/legalcode.en) and separate participation conditions. Preserve credit and license notices, identify changes, use data only for noncommercial purposes, never attempt re-identification and never imply endorsement. The data come without warranties. Do not redistribute or republish the dataset. Obtain separate permission before any commercial use. An offer of computing hardware does not establish affiliation or grant commercial rights.
+
+Only the registered representative submits. Count all team submissions against the stated maximum of five unless organizers clarify phase-specific limits. Keep development and test phases separate. Before submitting, verify the live form, track category, selected method, filenames and remaining allowance.
+
+The organizers require the registered team name in both the repository name and README. Share a valid code-only GitHub repository with wyim and abachaa for verification. Exclude raw records, outputs with candidate text, prompts containing data, caches, fitted weights and manifests with raw identifiers. Archive the chosen source commit, dependencies, model revisions, exact commands and score logs privately. The project never posts to Codabench or invites collaborators.

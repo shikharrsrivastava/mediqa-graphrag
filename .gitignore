@@ -1,0 +1,11 @@
+*
+!/*.py
+!/*.md
+!/requirements.txt
+!/run.sh
+!/.gitignore
+!/tests/
+!/tests/*.py
+!/private/
+!/private/.keep
+/official_scorer.py

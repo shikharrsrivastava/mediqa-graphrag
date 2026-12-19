@@ -1,0 +1,5 @@
+# Pairwise experiment fixed before scoring
+
+Test one challenger. Keep the submitted stack's underlying panel scores and tie thresholds. Adjust within-encounter differences by blending 75% of the existing raw score with 25% of a pairwise ridge estimate. Fit each language and axis separately on differences in cross-fitted panel features plus the six frozen consensus-graph signals. Use each expert's signed preference, ties zero, averaged across experts. Center predicted pair margins across peers and scale by 0.5 to convert to rating differences. Ridge penalty 3. No threshold search. Compare to an otherwise identical panel-only ranker as a diagnostic. Neither uses held-out grades. No promotion of a control.
+
+Compare the primary graph challenger against the submitted whole-answer system using the unchanged official scorer and seeds 2027 and 73. Per language require primary gain at least .005, a paired 500-draw encounter bootstrap lower 95% bound above zero, and positive repeat gain. Each seed covers the same 105 development cases. All results are exploratory. No leaderboard submissions.

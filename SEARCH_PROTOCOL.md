@@ -1,0 +1,3 @@
+# Downstream check for evidence reranking
+
+Apply the RETRIEVAL_PROTOCOL.md rule to the five highest weighted graph passages per candidate sentence. Take up to two sources with no repeated source. Combine their probabilities by simple mean and keep prior weighted graph coverage, the same shared stack and fixed English and Chinese calibration. Test both seeds. Compare to the submitted model and report against the old graph arm. Retain the minimum .005 composite improvement, positive repeat change and 500-draw lower confidence bound above zero. This is an exploratory test on reused development data.
