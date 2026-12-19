@@ -6,7 +6,7 @@ Open Terminal and run these two lines.
 cd ~/Downloads/mediqa-graphrag-mac-m2
 bash mac-pilot.sh
 
-The script expects native Python 3.12 and 5 GiB free. For Python, use the signed macOS universal2 installer at https://www.python.org/downloads/release/python-31210/ if needed. Run the bundled certificate installer if Python reports a certificate error. Do not disable certificate verification.
+The script expects standard native Python 3.13 or 3.12 and 5 GiB free. For Python, use the signed macOS universal2 installer at https://www.python.org/downloads/release/python-31210/ if needed. Run the bundled certificate installer if Python reports a certificate error. Do not disable certificate verification.
 
 The first setup installs pinned top-level dependencies and two local models inside this folder, plus standard package caches. It downloads roughly 1 GB of model files plus dependencies and the public scorer. No clinical records, external model APIs, administrator commands, or system performance changes. The 48-query comparison runs on CPU then Metal. The result metal-result-*.json contains only aggregate benchmark data. Check for errors or inconsistent output before continuing.
 
