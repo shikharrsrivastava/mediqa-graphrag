@@ -1,0 +1,21 @@
+MEDIQA 2027 | Apple Silicon pilot
+
+Unzip into Downloads. Use a hard, flat surface with airflow. Close heavy apps.
+Open Terminal and run these two lines.
+
+cd ~/Downloads/MEDIQA-M2
+bash mac-pilot.sh
+
+The script expects native Python 3.12 and 10 GiB free. For Python, use the signed macOS universal2 installer at https://www.python.org/downloads/release/python-31210/ if needed. Run the bundled certificate installer if Python reports a certificate error. Do not disable certificate verification.
+
+The first setup installs pinned top-level dependencies and two local models inside this folder, plus standard package caches. It downloads roughly 1 GB of model files plus dependencies and the public scorer. No clinical records, external model APIs, administrator commands, or system performance changes. The four-query comparison runs on CPU then Metal. The result metal-result-*.json contains only aggregate benchmark data. Check for errors or inconsistent output before continuing.
+
+If it completes comfortably, let the Mac cool and optionally run
+bash mac-pilot.sh 48
+
+Stop at any time with Control-C. Stop if uncomfortably warm or sluggish. Do not repeatedly restart on warnings. The benchmark checks macOS thermal state, available memory, Metal driver allocation and elapsed time between batches. The 180-second budget excludes installation and download time. Checks cannot interrupt an in-flight operation. Some warmth is normal. The 3 GiB limit covers Metal allocations only, not total memory. No hardware safety guarantee. The CPU path ran in Linux. MPS requires verification on the Mac.
+
+The pilot uses only fabricated queries. Its order and short batches make timings approximate. Compare retrieval_and_nli_s and top_two_sets_changed. Running the same models on another device measures speed and numerical agreement, not competition improvement.
+
+Optional advanced use only after checking the pilot and local data authorization
+Put the approved template in private/system.jsonl in a local, non-synced folder. Activate the same environment with source .mac-venv/bin/activate then run python metal_batch.py. This runs just the focused graph extraction stage. It does not train or upload. Rerun manually only after cooling. Completed batches are kept under private/metal. Keep this directory private. Use a fresh directory if changing model or software versions. Never share caches or the competition template. No automatic restarts or submissions.

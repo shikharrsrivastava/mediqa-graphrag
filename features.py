@@ -39,14 +39,25 @@ def segments(text):
 
 
 @torch.inference_mode()
-def vectors(texts, root, cache):
+def vectors(texts, root, cache, *, device="cpu", batch_size=12, guard=None):
+    if device == "mps" and guard is None:
+        raise ValueError("Metal requires a resource guard")
+    if guard:
+        guard()
     verify(root)
     Path(cache).parent.mkdir(exist_ok=True, parents=True)
     db = sqlite3.connect(cache)
     try:
         db.execute("create table if not exists vectors (id text primary key, vec blob)")
         keys = {
-            s: hashlib.sha256((REVISION + "|query|mean1|" + s).encode()).hexdigest()
+            s: hashlib.sha256(
+                (
+                    REVISION
+                    + ("" if device == "cpu" else "|" + device)
+                    + "|query|mean1|"
+                    + s
+                ).encode()
+            ).hexdigest()
             for s in texts
         }
         vecs = {}
@@ -60,11 +71,15 @@ def vectors(texts, root, cache):
         from transformers import AutoModel, AutoTokenizer
 
         tok = AutoTokenizer.from_pretrained(root, local_files_only=True)
-        net = AutoModel.from_pretrained(
-            root, local_files_only=True, use_safetensors=True
-        ).eval()
-        for start in range(0, len(pending), 12):
-            batch = pending[start : start + 12]
+        net = (
+            AutoModel.from_pretrained(root, local_files_only=True, use_safetensors=True)
+            .to(device)
+            .eval()
+        )
+        for start in range(0, len(pending), batch_size):
+            if guard:
+                guard()
+            batch = pending[start : start + batch_size]
             tokens = tok(
                 ["query: " + x for x in batch],
                 padding=True,
@@ -75,11 +90,18 @@ def vectors(texts, root, cache):
                 raise ValueError(
                     "A sentence exceeds 512 tokens. Split long sentences before encoding."
                 )
+            tokens = tokens.to(device)
             hidden = net(**tokens).last_hidden_state
             mask = tokens.attention_mask.unsqueeze(-1)
-            emb = torch.nn.functional.normalize(
-                (hidden * mask).sum(1) / mask.sum(1), dim=1
-            ).numpy()
+            emb = (
+                torch.nn.functional.normalize(
+                    (hidden * mask).sum(1) / mask.sum(1), dim=1
+                )
+                .cpu()
+                .numpy()
+            )
+            if guard:
+                guard()
             with db:
                 for s, v in zip(batch, emb):
                     vecs[s] = v

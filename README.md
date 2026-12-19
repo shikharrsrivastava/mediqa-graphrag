@@ -1,4 +1,6 @@
 # MEDIQA-MULTIREFEVAL 2027 · bilingual judge
+[Apple Silicon pilot](START-HERE.txt) · [Source-balanced alignment results](ALIGNMENT.md)
+
 
 **Shikhar Srivastava** · [Two-page pipeline summary](docs/GraphRAG-summary.pdf) · [Downloadable offline demo](docs/CPU-GraphRAG.html)
 
