@@ -55,3 +55,24 @@ python compare.py private/ratings.jsonl runs/aug2027/bilingual runs/signed2027 -
 ```
 
 With the local GGUF and llama-cpp-python environment from the quantized experiments, run `python probe_qwen.py path/to/model.gguf --out private/q3scores.jsonl` followed by `python signed_check.py --judge private/q3scores.jsonl`. Rebuild the viewer with `python signed_demo.py --models models --qwen25 private/q3scores.jsonl --output docs/Evidence-review.html`.
+
+## Development evidence audit
+
+The two variants scored 14,489 distinct clause–reference pairs from 1,050 candidate answers. Adding graph propagation and consensus changed the first result for 135/1,653 English clauses and 114/1,481 Chinese clauses. The unordered pair changed for 178 and 160 clauses respectively. At least one pair changed in 151/525 English and 137/525 Chinese answers. Even when the selected passages agree, weights and coverage can differ.
+
+Only 7 English and 0 Chinese clauses had a selected passage flagged as explicit opposition by the rule. A context mismatch remained in at least one selected passage for 56 English and 22 Chinese clauses. These are rule frequencies. True opposition prevalence and passage relevance require separate annotations. A useful next check is a blinded bilingual review of disagreement cases plus randomly chosen agreement cases, including treatment advice, conditional instructions and changes over time.
+
+## Competition metric
+
+Local official scorer, 19,005 development rows, grouping all rows for each encounter across languages and raters. Each partition uses five held-out folds with inner training for the panel. Both partitions reuse the same 105 encounters. Repeated design decisions on this set mean these figures are exploratory.
+
+| Model | English primary | Chinese primary | English repeat | Chinese repeat |
+|---|---:|---:|---:|---:|
+| Submitted baseline |0.44658|0.50426|0.43799|0.49766|
+| Earlier focused |0.44586|0.50613|0.43472|0.50036|
+| Flat control |0.44715|0.50085|0.43476|0.50275|
+| Signed graph |0.44693|0.50309|0.43517|0.49908|
+
+Keep the submitted baseline. Against flat retrieval, the graph's advantage reverses between partitions in each language. Against the submission, Chinese primary pair accuracy fell from 0.69886 to 0.68914 while relative correlation rose from 0.50496 to 0.50813. English primary pair accuracy stayed at 0.69173. Neither language reached the planned 0.005 composite gain.
+
+Across 500 paired resamples of encounters with predictions held fixed, the primary 95% percentile intervals for change versus submission were [−0.00235, +0.00312] in English and [−0.00990, +0.00837] in Chinese. Neither excludes zero. Removing encounters with shared normalized text left 84 cases. Scores moved from 0.44658 to 0.44749 in English and 0.51230 to 0.51111 in Chinese on that subset.
