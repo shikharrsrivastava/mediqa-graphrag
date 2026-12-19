@@ -65,7 +65,12 @@ def engine():
         check(info.thermalState(), psutil.virtual_memory().available)
 
     guard()
-    folder = snapshot_download(MODEL, revision=REVISION, local_files_only=True)
+    folder = snapshot_download(
+        MODEL,
+        revision=REVISION,
+        allow_patterns=["*.json", "*.safetensors", "merges.txt"],
+        local_files_only=True,
+    )
     model, tok = load(folder)
     labels = [tok.encode(x, add_special_tokens=False) for x in "ABC"]
     if any(len(x) != 1 for x in labels):
