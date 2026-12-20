@@ -1,5 +1,7 @@
 # MEDIQA-MULTIREFEVAL 2027 · bilingual judge
 
+[Phase 1 · CPU audit, strict split and single-GPU cross-encoder](PHASE1.md)
+
 [Retrieval ablations and 5,000-draw paired evaluation](RESULTS_TRANSFER.md) · [Experiment log](docs/transfer-scores.csv) · [Reproduction](EVIDENCE_AUDIT.md)
 
 **Clinical experiment** · [Clinical V3 replay and results](CLINICAL_RESULTS.md) · [Two-page architecture brief](docs/Clinical-v3-results.pdf)
