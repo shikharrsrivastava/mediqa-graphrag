@@ -1,5 +1,7 @@
 # Clinical GraphRAG development experiment
 
+[Completed Apple Silicon run and extraction replay](CLINICAL_RESULTS.md)
+
 Run this in the unzipped clinical-v3 directory on the same Apple Silicon Mac used for graph-v2. Keep the mac-m2 and graph-v2 folders, their virtual environments, the cached Qwen3 weights and the organizer development ZIP in Downloads. The ZIP can keep its original name or a duplicate suffix. An extracted startingkit folder with the original JSONL files also works.
 
 ```bash
