@@ -15,11 +15,11 @@ from grader import axes, build, index, norm, read, references, render, write
 from retrieval import describe, kernels
 
 
-def fit_panel(rows, truth, seed, encoder, test=None, nfolds=5):
+def fit_panel(rows, truth, seed, encoder, test=None, nfolds=5, *, families=None):
     gold = index(truth, True)
     if index(rows).keys() != gold.keys():
         raise ValueError("mismatched rows")
-    ids = {k[0]: k[0] for k in gold}
+    ids = {k[0]: (families[k[0]] if families is not None else k[0]) for k in gold}
     folds = list(grouped(ids, nfolds, seed))
     if test:
         target = {k[0] for k in index(test)}

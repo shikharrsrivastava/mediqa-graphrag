@@ -1,6 +1,8 @@
 # MEDIQA-MULTIREFEVAL 2027 · bilingual judge
 
-**Latest experiment** · [Clinical V3 replay and results](CLINICAL_RESULTS.md) · [Two-page architecture brief](docs/Clinical-v3-results.pdf)
+[Retrieval ablations and 5,000-draw paired evaluation](RESULTS_TRANSFER.md) · [Experiment log](docs/transfer-scores.csv) · [Reproduction](EVIDENCE_AUDIT.md)
+
+**Clinical experiment** · [Clinical V3 replay and results](CLINICAL_RESULTS.md) · [Two-page architecture brief](docs/Clinical-v3-results.pdf)
 
 The repaired graph scored 0.44157 in English and 0.50314 in Chinese on the primary development split. The submitted baseline remains the reference.
 
