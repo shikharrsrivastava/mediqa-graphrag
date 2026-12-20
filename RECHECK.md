@@ -1,0 +1,3 @@
+## Follow-up before looking at the family scores
+
+The frozen submission matched both scores. The sentence margin increased English by 0.00292 and 0.00160 but lowered Chinese in both runs. The train-fold rater offset increased Chinese by about 0.0016 and 0.0019 and had no English effect. Use one exploratory bilingual combination with the original English sentence margin and the Chinese panel offset (no retrieval change in Chinese). Keep the same thresholds. Do not prefer a doubled English weight since it gave a smaller gain on repeat. Test this unchanged against the grouped-template refit. Report both the alternatives and all partitions. The choices are post hoc. A gain below the pre-existing gate is insufficient for promotion.
