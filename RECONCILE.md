@@ -1,0 +1,3 @@
+# Exploratory agreement check
+
+The independent dense model scored .41765 EN on strict folds. The hybrid without sentence matching scored .48711 ZH, up from .47961 with that block. These results informed this follow-up. Test the two secondary models on their respective languages alongside the previously specified combination. Use both seeds and both splits. Compare three common, fixed rules. Pool the new grades within existing ties, replace only entirely tied panels when the secondary spread exceeds .1, or use the mean of the two grades with a small clustering gap. Keep the original promotion gate and report all results. The data are reused. This cannot independently confirm any gain.
