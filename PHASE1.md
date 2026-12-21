@@ -4,7 +4,7 @@
 
 ## Run it
 
-Use the repository root on the `experiments/phase1-cross-encoder` branch. Use a private machine approved for the competition data. Keep the original valid starter ZIP at `private/startingkit.zip` or pass `--kit "/path/to/your.zip"` to either command. The runner reads only the three pinned files from the archive. It checks their SHA-256 digests before use.
+Use the repository root on the `experiments/phase1-preflight` branch. Use a private machine approved for the competition data. Keep the original valid starter ZIP at `private/startingkit.zip` or pass `--kit "/path/to/your.zip"` to either command. The runner reads only the three pinned files from the archive. It checks their SHA-256 digests before use.
 
 Install once per machine with Python 3.12 in a fresh environment.
 
@@ -31,7 +31,7 @@ python -c 'import torch; assert torch.cuda.is_available(); print(torch.cuda.get_
 python -m phase1.run --device cuda --out private/phase1/cv-2027
 ```
 
-Use a fresh output folder. Plan for one 24 GB NVIDIA GPU with a CUDA-enabled PyTorch install. This is a planning estimate. The runner uses BF16 when available, otherwise FP32, and reports peak allocated VRAM. The first launch downloads the pinned pretrained checkpoint. Each fold emits private predictions, then releases its model. Only after all five folds finish does the scorer evaluate all 19,005 rows together. Read `scores.json` and compare the two `ALL-{en,zh}-ALL-3scoring-mean` entries to .42926544 and .48806637. The run prints both deltas. A rerun starts from scratch. This is validation code and does not submit or train a final test model.
+Use a fresh output folder. Plan for one 24 GB NVIDIA GPU with a CUDA-enabled PyTorch install. This is a planning estimate. The runner uses BF16 when available, otherwise FP32, and reports peak allocated VRAM. The first launch downloads the pinned pretrained checkpoint. Each fold emits private predictions, then releases its model. Only after all five folds finish does the scorer evaluate all 19,005 rows together. Read `scores.json` and compare the two `ALL-{en,zh}-ALL-3scoring-mean` entries to .42926544 and .48806637. The run prints both deltas. For a staged run, see [the preflight report](PREFLIGHT.md). Use `--pilot` once, then `--resume` with the same output directory. A completed fold stores raw numeric predictions. An interrupted fold restarts. Final outputs go under a fresh `complete-*` directory. The decoder rounds merged grades once to a binary grid of 2⁻³⁰. This is validation code and does not submit or train a final test model.
 
 ## Frozen design
 

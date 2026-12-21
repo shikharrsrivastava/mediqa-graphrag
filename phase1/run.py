@@ -13,9 +13,11 @@ from time import perf_counter
 
 os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
 import torch
+import transformers
 from transformers import get_linear_schedule_with_warmup
 
 from grader import index, read, render, write
+from phase1.checkpoint import configure, fold_file
 from phase1.data import LOCK, SEED, examples, kit, manifest
 from phase1.model import MODEL, REVISION, build, encode, objective, ties, tokenizer
 
@@ -97,11 +99,21 @@ def evaluate(net, groups, tok, device, amp, dry):
             print("held", shape, "grades", len(p))
         for g, part in zip(batch, p.split([len(g.keys) for g in batch]), strict=True):
             raw = part.tolist()
-            decoded = ties(raw, len(g.refs[0]))
-            # Random tiny networks can collapse after tie decoding. Smoke-test the
-            # scorer on their continuous outputs. Never report this as validation.
-            scores.update(zip(g.keys, raw if dry else decoded, strict=True))
+            scores.update(zip(g.keys, raw, strict=True))
     return scores
+
+
+def decode_folds(groups, raw):
+    result = {}
+    for g in groups:
+        grades = ties([raw[k] for k in g.keys], len(g.refs[0]))
+        # Use the same binary grid as the CPU probes. Otherwise repeated cluster
+        # means can yield tiny nonzero deviations in constant groups in pandas.
+        grades = [round(v * 2**30) / 2**30 for v in grades]
+        result.update(zip(g.keys, grades, strict=True))
+    if result.keys() != raw.keys():
+        raise ValueError("incomplete fold predictions")
+    return result
 
 
 def official(root, out, rows, truth, pred):
@@ -137,6 +149,8 @@ def run(a):
     os.umask(0o077)
     start = perf_counter()
     dry = a.dry_run
+    if a.resume and not a.out:
+        raise ValueError("--resume requires the existing --out directory")
     if not dry and a.device != "cuda":
         raise ValueError("full run expects --device cuda")
     if a.device == "cuda" and not torch.cuda.is_available():
@@ -154,26 +168,28 @@ def run(a):
     print("locked 91 groups, held encounters", [len(te) for _, te in folds], flush=True)
     tok = tokenizer(a.model, a.revision)
     out = a.out or Path("private/phase1") / ("smoke" if dry else "cv")
-    out.mkdir(parents=True, exist_ok=dry)
+    if not a.resume:
+        out.mkdir(parents=True, exist_ok=dry)
     if dry:
         from tempfile import mkdtemp
 
         out = Path(mkdtemp(dir=out))
-    (out / "config.json").write_text(
-        json.dumps(
-            {
-                "dry": dry,
-                "split": LOCK,
-                "seed": SEED,
-                "model": a.model,
-                "revision": a.revision,
-                "device": a.device,
-                "bf16": amp,
-                "torch": torch.__version__,
-                "epochs": 1 if dry else EPOCHS,
-            },
-            indent=2,
-        )
+    run_id = configure(
+        out,
+        {
+            "dry": dry,
+            "split": LOCK,
+            "seed": SEED,
+            "model": a.model,
+            "revision": a.revision,
+            "device": a.device,
+            "bf16": amp,
+            "torch": torch.__version__,
+            "transformers": transformers.__version__,
+            "accumulation": 1 if dry else ACCUM,
+            "epochs": 1 if dry else EPOCHS,
+        },
+        a.resume,
     )
     predictions = {}
     for fold, (tr, te) in enumerate(folds):
@@ -183,6 +199,14 @@ def run(a):
             te = {first, next(e for e in sorted(te) if lookup[e] != lookup[first])}
         train_groups = [g for g in groups if g.encounter in tr]
         held = [g for g in groups if g.encounter in te]
+        if a.resume:
+            previous = fold_file(out, fold, run_id, held)
+            if previous is not None:
+                if predictions.keys() & previous.keys():
+                    raise ValueError("duplicate saved fold")
+                predictions.update(previous)
+                print("restored completed fold", fold + 1, flush=True)
+                continue
         if dry:
             train_groups = [next(g for g in train_groups if g.keys[0][1] == "zh")]
         y = {k: v for k, v in targets.items() if k[0] in tr}
@@ -197,6 +221,7 @@ def run(a):
             len(held),
             flush=True,
         )
+        fold_start = perf_counter()
         torch.manual_seed(SEED + fold)
         net = build(a.model, a.revision, tok, dry).to(a.device)
         train(net, train_groups, y, tok, a.device, amp, SEED + fold, dry)
@@ -209,12 +234,26 @@ def run(a):
             rows = [r for r in rows if r["encounter_id"] in te]
             truth = [r for r in truth if r["encounter_id"] in te]
             break
-        write(
-            out / f"fold-{fold + 1}.jsonl",
-            render([r for r in rows if r["encounter_id"] in te], scores),
+        fold_file(out, fold, run_id, held, scores)
+        print(
+            "fold seconds",
+            round(perf_counter() - fold_start, 1),
+            "Peak CUDA allocation GiB",
+            round(torch.cuda.max_memory_allocated() / 2**30, 2),
+            flush=True,
         )
-        print("elapsed seconds", round(perf_counter() - start), flush=True)
-    scores = official(root, out, rows, truth, predictions)
+        if a.pilot:
+            print("Pilot complete. No scores selected. Use --resume --out", out)
+            return
+    # Never mix stale scorer files into a resumed run.
+    if not dry:
+        from tempfile import mkdtemp
+
+        out = Path(mkdtemp(prefix="complete-", dir=out))
+    decoded = decode_folds(held if dry else groups, predictions)
+    # A random tiny model can collapse into all ties. Exercise the decoder above
+    # but use the continuous values solely for its integration smoke test.
+    scores = official(root, out, rows, truth, predictions if dry else decoded)
     print(
         "scorer OK", len(rows), "rows", round(perf_counter() - start, 1), "seconds", out
     )
@@ -240,5 +279,14 @@ if __name__ == "__main__":
     ap.add_argument("--device", choices=["cpu", "mps", "cuda"], default="cpu")
     ap.add_argument("--model", default=MODEL)
     ap.add_argument("--revision", default=REVISION)
-    ap.add_argument("--dry-run", action="store_true")
+    mode = ap.add_mutually_exclusive_group()
+    mode.add_argument("--dry-run", action="store_true")
+    mode.add_argument(
+        "--pilot",
+        action="store_true",
+        help="save one full fold and stop before scoring",
+    )
+    mode.add_argument(
+        "--resume", action="store_true", help="reuse verified complete folds in --out"
+    )
     run(ap.parse_args())

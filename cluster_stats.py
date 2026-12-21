@@ -71,7 +71,19 @@ def summarize(a, b):
     point = diff[0]
     boot = diff[1:]
     if not np.all(np.isfinite(diff)):
-        raise ValueError("undefined sample")
+        if not np.isfinite(point):
+            raise ValueError("undefined point estimate")
+        # No imputation or silent exclusion of constant-score resamples.
+        return {
+            "base": a[0],
+            "candidate": b[0],
+            "delta": point,
+            "n": len(boot),
+            "undefined": int((~np.isfinite(boot)).sum()),
+            "ci": None,
+            "p": None,
+            "mean_delta": None,
+        }
     # Two-sided null-centered paired bootstrap. No assumption of independent folds.
     exceed = (np.abs(boot - point) >= abs(point)).sum()
     return {
